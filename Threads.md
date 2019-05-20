@@ -45,7 +45,7 @@ public class HeavyWorkRunnable implements Runnable {
 }
 ```
 
-**Java Thread Example – extending Thread class**
+### Java Thread Example – extending Thread class
 We can extend java.lang.Thread class to create our own java thread class and override run() method. Then we can create it’s object and call start() method to execute our custom java thread class run method.
 
 Here is a simple java thread example showing how to extend Thread class.

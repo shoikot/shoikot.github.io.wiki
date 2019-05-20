@@ -44,3 +44,139 @@ public class HeavyWorkRunnable implements Runnable {
 
 }
 ```
+
+**Java Thread Example – extending Thread class**
+We can extend java.lang.Thread class to create our own java thread class and override run() method. Then we can create it’s object and call start() method to execute our custom java thread class run method.
+
+Here is a simple java thread example showing how to extend Thread class.
+```
+public class MyThread extends Thread {
+
+    public MyThread(String name) {
+        super(name);
+    }
+
+    @Override
+    public void run() {
+        System.out.println("MyThread - START "+Thread.currentThread().getName());
+        try {
+            Thread.sleep(1000);
+            //Get database connection, delete unused data from DB
+            doDBProcessing();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        System.out.println("MyThread - END "+Thread.currentThread().getName());
+    }
+
+    private void doDBProcessing() throws InterruptedException {
+        Thread.sleep(5000);
+    }
+    
+}
+```
+Here is a test program showing how to create a java thread and execute it.
+
+```
+public class ThreadRunExample {
+
+    public static void main(String[] args){
+        Thread t1 = new Thread(new HeavyWorkRunnable(), "t1");
+        Thread t2 = new Thread(new HeavyWorkRunnable(), "t2");
+        System.out.println("Starting Runnable threads");
+        t1.start();
+        t2.start();
+        System.out.println("Runnable Threads has been started");
+        Thread t3 = new MyThread("t3");
+        Thread t4 = new MyThread("t4");
+        System.out.println("Starting MyThreads");
+        t3.start();
+        t4.start();
+        System.out.println("MyThreads has been started");
+        
+    }
+}
+```
+
+Output of the above java thread example program is:
+```
+Starting Runnable threads
+Runnable Threads has been started
+Doing heavy processing - START t1
+Doing heavy processing - START t2
+Starting MyThreads
+MyThread - START Thread-0
+MyThreads has been started
+MyThread - START Thread-1
+Doing heavy processing - END t2
+MyThread - END Thread-1
+MyThread - END Thread-0
+Doing heavy processing - END t1
+```
+Once we start any thread, it’s execution depends on the OS implementation of time slicing and we can’t control their execution. However we can set threads priority but even then it doesn’t guarantee that higher priority thread will be executed first.
+
+Run the above program multiple times and you will see that there is no pattern of threads start and end.
+
+### Runnable vs Thread
+If your class provides more functionality rather than just running as Thread, you should implement `Runnable` interface to provide a way to run it as Thread. If your class only goal is to run as Thread, you can extend Thread class.
+
+Implementing `Runnable` is preferred because java supports implementing multiple interfaces. If you extend Thread class, you can’t extend any other classes.
+
+**Tip:** As you have noticed that thread doesn’t return any value but what if we want our thread to do some processing and then return the result to our client program, check out Java Callable Future. From Java 8 onward , `Runnable` is a functional interface and we can use lambda expressions to provide it’s implementation rather than using anonymous class.
+
+### Java Callable Future
+Java 5 introduced `java.util.concurrent.Callable` interface in concurrency package that is similar to `Runnable` interface but it can return any Object and able to throw Exception. Java Callable interface use Generic to define the return type of Object. Executors class provide useful methods to execute Java Callable in a thread pool. Since callable tasks run in parallel, we have to wait for the returned Object.
+
+### Java Future
+Java Callable tasks return `java.util.concurrent.Future` object. Using Java Future object, we can find out the status of the Callable task and get the returned Object. It provides `get()` method that can wait for the Callable to finish and then return the result.
+
+Java Future provides cancel() method to cancel the associated Callable task. There is an overloaded version of get() method where we can specify the time to wait for the result, it’s useful to avoid current thread getting blocked for longer time. There are isDone() and isCancelled() methods to find out the current status of associated Callable task.
+
+Here is a simple example of Java Callable task that returns the name of thread executing the task after one second. We are using Executor framework to execute 100 tasks in parallel and use Java Future to get the result of the submitted tasks.
+```
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class MyCallable implements Callable<String> {
+
+    @Override
+    public String call() throws Exception {
+        Thread.sleep(1000);
+        //return the thread name executing this callable task
+        return Thread.currentThread().getName();
+    }
+    
+    public static void main(String args[]){
+        //Get ExecutorService from Executors utility class, thread pool size is 10
+        ExecutorService executor = Executors.newFixedThreadPool(10);
+        //create a list to hold the Future object associated with Callable
+        List<Future<String>> list = new ArrayList<Future<String>>();
+        //Create MyCallable instance
+        Callable<String> callable = new MyCallable();
+        for(int i=0; i< 100; i++){
+            //submit Callable tasks to be executed by thread pool
+            Future<String> future = executor.submit(callable);
+            //add Future to the list, we can get return value using Future
+            list.add(future);
+        }
+        for(Future<String> fut : list){
+            try {
+                //print the return value of Future, notice the output delay in console
+                // because Future.get() waits for task to get completed
+                System.out.println(new Date()+ "::"+fut.get());
+            } catch (InterruptedException | ExecutionException e) {
+                e.printStackTrace();
+            }
+        }
+        //shut down the executor service now
+        executor.shutdown();
+    }
+
+}
+```

@@ -1,4 +1,4 @@
-### Thread.sleep() in Java – Java Thread sleep
+### 1. Thread.sleep() in Java – Java Thread sleep
 
 `Thread.sleep()` method can be used to pause the execution of current thread for specified time in milliseconds. The argument value for milliseconds can’t be negative, else it throws `IllegalArgumentException.`
 
@@ -27,3 +27,84 @@ If you run the above program, you will notice that the thread sleep time it prin
 4. Any other thread can interrupt the current thread in sleep, in that case InterruptedException is thrown.
 
 Thread.sleep() interacts with the thread scheduler to put the current thread in wait state for specified period of time. Once the wait time is over, thread state is changed to `Runnable` state and wait for the CPU for further execution. So the actual time that current thread sleep depends on the thread scheduler that is part of operating system.
+
+### 2. Java Thread Join
+Java Thread join method can be used to pause the current thread execution until unless the specified thread is dead. There are three overloaded join functions.
+
+`public final void join():` This java thread join method puts the current thread on wait until the thread on which it’s called is dead. If the thread is interrupted, it throws InterruptedException.
+
+`public final synchronized void join(long millis):` This java thread join method is used to wait for the thread on which it’s called to be dead or wait for specified milliseconds. Since thread execution depends on OS implementation, it doesn’t guarantee that the current thread will wait only for given time.
+
+`public final synchronized void join(long millis, int nanos):` This java thread join method is used to wait for thread to die for given milliseconds plus nanoseconds.
+
+Here is a simple example showing usage of Thread join methods. The goal of the program is to make sure main is the last thread to finish and third thread starts only when first one is dead.
+```
+public class ThreadJoinExample {
+
+    public static void main(String[] args) {
+        Thread t1 = new Thread(new MyRunnable(), "t1");
+        Thread t2 = new Thread(new MyRunnable(), "t2");
+        Thread t3 = new Thread(new MyRunnable(), "t3");
+        
+        t1.start();
+        
+        //start second thread after waiting for 2 seconds or if it's dead
+        try {
+            t1.join(2000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        t2.start();
+        
+        //start third thread only when first thread is dead
+        try {
+            t1.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        t3.start();
+        
+        //let all threads finish execution before finishing main thread
+        try {
+            t1.join();
+            t2.join();
+            t3.join();
+        } catch (InterruptedException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        
+        System.out.println("All threads are dead, exiting main thread");
+    }
+
+}
+
+class MyRunnable implements Runnable{
+
+    @Override
+    public void run() {
+        System.out.println("Thread started:::"+Thread.currentThread().getName());
+        try {
+            Thread.sleep(4000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        System.out.println("Thread ended:::"+Thread.currentThread().getName());
+    }
+    
+}
+```
+
+Output of the above program is:
+```
+Thread started:::t1
+Thread started:::t2
+Thread ended:::t1
+Thread started:::t3
+Thread ended:::t2
+Thread ended:::t3
+All threads are dead, exiting main thread
+```
+

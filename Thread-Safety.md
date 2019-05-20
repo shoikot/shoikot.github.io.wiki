@@ -78,3 +78,14 @@ Synchronization is the tool using which we can achieve thread safety, JVM guaran
 * It is preferable to create a dummy private Object to use for synchronized block, so that it’s reference can’t be changed by any other code. For example if you have a setter method for Object on which you are synchronizing, it’s reference can be changed by some other code leads to parallel execution of the synchronized block.
 * We should not use any object that is maintained in a constant pool, for example String should not be used for synchronization because if any other code is also locking on same String, it will try to acquire lock on the same reference object from String pool and even though both the codes are unrelated, they will lock each other.
 
+Here is the code changes we need to do in above program to make it thread safe.
+```
+    //dummy object variable for synchronization
+    private Object mutex=new Object();
+    ...
+    //using synchronized block to read, increment and update count value synchronously
+    synchronized (mutex) {
+            count++;
+    }
+```
+

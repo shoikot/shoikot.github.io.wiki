@@ -180,3 +180,21 @@ public class MyCallable implements Callable<String> {
 
 }
 ```
+Once we execute the above program, you will notice the delay in output because java Future get() method waits for the java callable task to complete. Also notice that there are only 10 threads executing these tasks.
+
+Here is snippet of the output of above program.
+```
+Mon Dec 31 20:40:15 PST 2012::pool-1-thread-1
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-2
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-3
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-4
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-5
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-6
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-7
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-8
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-9
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-10
+Mon Dec 31 20:40:16 PST 2012::pool-1-thread-2
+...
+
+```

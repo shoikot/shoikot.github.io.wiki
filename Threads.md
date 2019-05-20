@@ -5,7 +5,28 @@ A process is a self contained execution environment and it can be seen as a prog
 Thread can be called lightweight process. Thread requires less resources to create and exists in the process, thread shares the process resources.Every java application has at least one thread – **main thread.** Although there are so many other java threads running in background like memory management, system management, signal processing etc. But from application point of view – main is the first java thread and we can create multiple threads from it.
 
 ### Multithreading 
-Multithreading refers to two or more threads executing concurrently in a single program. A computer single core processor can execute only one thread at a time and time slicing is the OS feature to share processor time between different processes and threads.
+Multithreading refers to two or more threads executing concurrently in a single program. A computer single core processor can execute only one thread at a time and time slicing is the OS feature to share processor time between different processes and threads. 
+
+There are two types of threads in an application – user thread and daemon thread. When we start an application, main is the first user thread created and we can create multiple user threads as well as daemon threads. When all the user threads are executed, JVM terminates the program.
+
+We can set different priorities to different Threads but it doesn’t guarantee that higher priority thread will execute first than lower priority thread. Thread scheduler is the part of Operating System implementation and when a Thread is started, it’s execution is controlled by Thread Scheduler and JVM doesn’t have any control on it’s execution.
+We can create Threads by either implementing Runnable interface or by extending Thread Class.
+
+```
+Thread t = new Thread(new Runnable(){
+    @Override
+    public void run() {
+    }
+});
+```
+Above is a one liner statement to create new Thread, Here we are creating Runnable as Anonymous Class.
+With Java 8 lambda expressions, we can create Thread in java like below too because Runnable is a functional interface.
+```
+Thread t = new Thread(() -> {
+       System.out.println("My Runnable");
+});
+t.start();
+```
 
 ### Java Thread Benefits
 1. Java Threads are lightweight compared to processes, it takes less time and resource to create a thread.
@@ -198,3 +219,12 @@ Mon Dec 31 20:40:16 PST 2012::pool-1-thread-2
 ...
 
 ```
+
+**Tip:** What if we want to override some of the methods of Java Future interface, for example overriding get() method to timeout after some default time rather than waiting indefinitely, in this case Java `FutureTask` class comes handy that is the base implementation of Future interface. 
+
+### Java FutureTask 
+
+`FutureTask` is base concrete implementation of Future interface and provides asynchronous processing. It contains the methods to start and cancel a task and also methods that can return the state of the `FutureTask` as whether it’s completed or cancelled. We need a callable object to create a future task and then we can use Java Thread Pool Executor to process these asynchronously.
+
+
+

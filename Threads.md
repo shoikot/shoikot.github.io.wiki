@@ -1,3 +1,9 @@
+### Java SE7 Certification Objective
+* Create and Use the Thread Class and the `Runnable` Interface
+* Identify Code that May Not Execute Correctly in a `Multithreaded` Environment
+* Manage and Control the Thread Lifecycle
+* Synchronize Thread Access to Shared Data
+
 ### Process
 A process is a self contained execution environment and it can be seen as a program or application. However a program itself contains multiple processes inside it. Java runtime environment runs as a single process which contains different classes and programs as processes.
 

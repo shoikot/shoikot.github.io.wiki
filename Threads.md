@@ -112,6 +112,7 @@ what happens after you call start()?
 - A new thread of execution starts (with a new call stack).
 - The thread moves from the new state to the runnable state.
 - When the thread gets a chance to execute, its target run() method will run.
+
 Be sure you remember the following: You start a Thread, not a Runnable. You call start() on a Thread instance, not on a Runnable instance. The following example demonstrates what we've covered so far—defining, instantiating, and
 starting a thread:
 ```
@@ -146,7 +147,7 @@ The following code does not start a new thread of execution:
 Thread t = new Thread();
 t.run(); // Legal, but does not start a new thread
 ```
-What happens if we start multiple threads?
+### What happens if we start multiple threads?
 We'll run a simple example in a moment, but first we need to know how to print out which thread is executing. We can use the `getName()` method of class Thread and have each `Runnable` print out the name of the thread executing that `Runnable` object's run() method.  The following example instantiates a thread and gives it a name, and then the name is
 printed out from the run() method:
 ```
@@ -165,13 +166,15 @@ public class NameThread {
  t.start();
  }
 }
-``
+```
 Running this code produces the following extra-special output:
+
 ```
 % java NameThread
 NameRunnable running
 Run by Fred
 ```
+
 ### Multithreading 
 Multithreading refers to two or more threads executing concurrently in a single program. A computer single core processor can execute only one thread at a time and time slicing is the OS feature to share processor time between different processes and threads. 
 There are two types of threads in an application – user thread and daemon thread. When we start an application, main is the first user thread created and we can create multiple user threads as well as daemon threads. When all the user threads are executed, JVM terminates the program.
@@ -180,6 +183,52 @@ We can set different priorities to different Threads but it doesn’t guarantee 
 We can create Threads by either implementing Runnable interface or by extending Thread Class.
 
 ### Starting and Running Multiple Threads:
+ Now we'll do more. The following code creates a single Runnable instance and three Thread instances. All three Thread instances get the same Runnable instance, and each thread is given a unique name. Finally, all three threads are started by invoking start() on the Thread instances.
+```
+class NameRunnable implements Runnable {
+ public void run() {
+ for (int x = 1; x <= 3; x++) {
+ System.out.println("Run by "
+ + Thread.currentThread().getName()
+ + ", x is " + x);
+ }
+ }
+}
+public class ManyNames {
+ public static void main(String [] args) {
+ // Make one Runnable
+ NameRunnable nr = new NameRunnable();
+ Thread one = new Thread(nr);
+ Thread two = new Thread(nr);
+ Thread three = new Thread(nr);
+ one.setName("Fred");
+ two.setName("Lucy");
+ three.setName("Ricky");
+ one.start();
+ two.start();
+ three.start();
+ }
+}
+```
+Running this code might produce the following:
+```
+% java ManyNames
+Run by Fred, x is 1
+Run by Fred, x is 2
+Run by Fred, x is 3
+Run by Lucy, x is 1
+Run by Lucy, x is 2
+Run by Lucy, x is 3
+Run by Ricky, x is 1
+Run by Ricky, x is 2
+Run by Ricky, x is 3
+```
+**Note:** 
+- Each thread will start, and each thread will run to completion. Within each thread, things will happen in a predictable order. But the actions of different threads can mix in unpredictable ways. If you run the program multiple
+times or on multiple machines, you may see different output. Even if you don't see different output, you need to realize that the behavior you see is not guaranteed. 
+- A thread is done being a thread when its target run() method completes. When a thread completes its run() method, the thread ceases to be a thread of execution. The stack for that thread dissolves, and the thread is considered dead.
+- Once a thread has been started, it can never be started again.  If you have a reference to a Thread and you call start(), it's started. If you call `start()` a second time, it will cause an exception (an `IllegalThreadStateException`,
+which is a kind of `RuntimeException`)  Only a new thread can be started, and then only once. A runnable thread or a dead thread cannot be restarted.
 
 ### Java Thread Benefits
 1. Java Threads are lightweight compared to processes, it takes less time and resource to create a thread.

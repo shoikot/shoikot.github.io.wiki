@@ -1,7 +1,7 @@
 ### Java SE7 Certification Objective
 * Create and Use the Thread Class and the `Runnable` Interface
 * Identify Code that May Not Execute Correctly in a `Multithreaded` Environment
-* Manage and Control the Thread Lifecycle
+* Manage and Control the Thread Life cycle
 * Synchronize Thread Access to Shared Data
 
 ### Process
@@ -9,20 +9,21 @@ A process is a self contained execution environment and it can be seen as a prog
 
 ### What is a Thread? 
 In Java, "thread" means two different things:
- ■ An instance of class java.lang.Thread
- ■ A thread of execution
+- An instance of class java.lang.Thread
+- A thread of execution
 
 An instance of Thread is just… an object. Like any other object in Java, it has variables and methods, and lives and dies on the heap. But a thread of execution is an individual process (a "lightweight" process) that has its own call stack. In Java, there is one thread per call stack—or, to think of it in reverse, one call stack per thread. Every java application has at least one thread – **main thread.** The `main()` method, which starts the whole ball rolling, runs in one thread,
 called (surprisingly) the main thread. If you looked at the main call stack (and you can, any time you get a stack trace from something that happens after main begins, but not within another thread), you'd see that main() is the first method on the stack—the method at the bottom. But as soon as you create a new thread, a new stack materializes and methods called from that thread run in a call stack that's separate from the main() call stack. 
 
 Although there are so many other java threads running in background like memory management, system management, signal processing etc. But from application point of view – main is the first java thread and we can create multiple threads from it.
 
-### A Thread
+### A Thread Instance 
 A thread in Java begins as an instance of java.lang.Thread. You'll find methods in the Thread class for managing threads, including creating, starting, and pausing them. For the exam, you'll need to know, at a minimum, the following methods:
  - start() 
  - yield() 
  - sleep() 
  - run() 
+
 The action happens in the run() method. Think of the code you want to execute in a separate thread as the job to do. In other words, you have some work that needs to be done—say, downloading stock prices in the background while other things are happening in the program—so what you really want is that job to be executed in its own thread. So if the work you want done is the job, the one doing the work (actually executing the job code) is the thread. And the job always starts from a run() method, as follows:
 ```
 public void run() {
@@ -59,6 +60,32 @@ class, you've split it into two classes—the Thread class for the thread-specif
 ```
 MyRunnable r = new MyRunnable();
 ```
+Next, you get yourself an instance of java.lang.Thread (somebody has to run your job…), and you give it your job!
+```
+Thread t = new Thread(r); // Pass your Runnable to the Thread
+```
+If you create a thread using the no-arg constructor, the thread will call its own run() method when it's time to start working. That's exactly what you want when you extend Thread, but when you use `Runnable`, you need to tell the new thread to use your `run()` method rather than its own. The `Runnable` you pass to the Thread constructor is called the target or the target Runnable. You can pass a single Runnable instance to multiple Thread objects so that the same Runnable becomes the target of multiple threads, as follows:
+```
+public class TestThreads {
+ public static void main (String [] args) {
+ MyRunnable r = new MyRunnable();
+ Thread foo = new Thread(r);
+ Thread bar = new Thread(r);
+ Thread bat = new Thread(r);
+ }
+}
+```
+Giving the same target to multiple threads means that several threads of execution will be running the very same job (and that the same job will be done multiple times).  there are other overloaded constructors in class Thread. The constructors we care about are
+
+- Thread()
+- Thread(Runnable target)
+- Thread(Runnable target, String name)
+- Thread(String name)
+
+So now you've made yourself a Thread instance, and it knows which `run()` method to call. But nothing is happening yet. At this point, all we've got is a plain old Java object of type Thread. It is not yet a thread of execution. To get an actual
+thread—a new call stack—we still have to **start** the thread. When a thread has been instantiated but not started (in other words, the start() method has not been invoked on the Thread instance), the thread is said to be in the new state. At this stage, the thread is not yet considered alive. Once the start() method is called, the thread is considered alive (even though the run() method may not have actually started executing yet). A thread is considered dead (no longer alive) after the run() method completes. The isAlive() method is the best way to determine if a thread has been started but has not yet completed its run() method. (Note: The getState() method is very useful for debugging, but you won't have to know it for the exam.)
+
+
 ### Multithreading 
 Multithreading refers to two or more threads executing concurrently in a single program. A computer single core processor can execute only one thread at a time and time slicing is the OS feature to share processor time between different processes and threads. 
 There are two types of threads in an application – user thread and daemon thread. When we start an application, main is the first user thread created and we can create multiple user threads as well as daemon threads. When all the user threads are executed, JVM terminates the program.

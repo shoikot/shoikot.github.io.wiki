@@ -55,6 +55,7 @@ additional overloaded constructors in a moment):
 ```
 MyThread t = new MyThread();
 ```
+
 If you implement Runnable, instantiation is only slightly less simple. To have code run by a separate thread, you still need a Thread instance. But rather than combining both the thread and the job (the code in the run()method) into one
 class, you've split it into two classes—the Thread class for the thread-specific code and your Runnable implementation class for your job-that-should-be-run-by-a-thread code. (Another common way to think about this is that the Thread is the "worker," and the Runnable is the "job" to be done.) First, you instantiate your Runnable class:
 ```
@@ -63,6 +64,22 @@ MyRunnable r = new MyRunnable();
 Next, you get yourself an instance of java.lang.Thread (somebody has to run your job…), and you give it your job!
 ```
 Thread t = new Thread(r); // Pass your Runnable to the Thread
+```
+You can user anonymous inner class and lamda expressions to initialize you threads too.
+```
+Thread t = new Thread(new Runnable(){
+    @Override
+    public void run() {
+    }
+});
+```
+Above is a one liner statement to create new Thread, Here we are creating Runnable as Anonymous Class.
+With Java 8 lambda expressions, we can create Thread in java like below too because Runnable is a functional interface.
+```
+Thread t = new Thread(() -> {
+       System.out.println("My Runnable");
+});
+t.start();
 ```
 If you create a thread using the no-arg constructor, the thread will call its own run() method when it's time to start working. That's exactly what you want when you extend Thread, but when you use `Runnable`, you need to tell the new thread to use your `run()` method rather than its own. The `Runnable` you pass to the Thread constructor is called the target or the target Runnable. You can pass a single Runnable instance to multiple Thread objects so that the same Runnable becomes the target of multiple threads, as follows:
 ```
@@ -84,8 +101,77 @@ Giving the same target to multiple threads means that several threads of executi
 
 So now you've made yourself a Thread instance, and it knows which `run()` method to call. But nothing is happening yet. At this point, all we've got is a plain old Java object of type Thread. It is not yet a thread of execution. To get an actual
 thread—a new call stack—we still have to **start** the thread. When a thread has been instantiated but not started (in other words, the start() method has not been invoked on the Thread instance), the thread is said to be in the new state. At this stage, the thread is not yet considered alive. Once the start() method is called, the thread is considered alive (even though the run() method may not have actually started executing yet). A thread is considered dead (no longer alive) after the run() method completes. The isAlive() method is the best way to determine if a thread has been started but has not yet completed its run() method. (Note: The getState() method is very useful for debugging, but you won't have to know it for the exam.)
+### Starting a Thread
+Now it's time to get the whole thread thing happening—to launch a new call stack.
+```
+t.start();
+```
+Prior to calling start() on a Thread instance, the thread is said to be in the new state, as we said. The new state means you have a Thread object but you don't yet have a true thread:
 
-
+what happens after you call start()? 
+- A new thread of execution starts (with a new call stack).
+- The thread moves from the new state to the runnable state.
+- When the thread gets a chance to execute, its target run() method will run.
+Be sure you remember the following: You start a Thread, not a Runnable. You call start() on a Thread instance, not on a Runnable instance. The following example demonstrates what we've covered so far—defining, instantiating, and
+starting a thread:
+```
+class FooRunnable implements Runnable {
+ public void run() {
+ for(int x = 1; x < 6; x++) {
+ System.out.println("Runnable running");
+ }
+ }
+}
+public class TestThreads {
+ public static void main (String [] args) {
+ FooRunnable r = new FooRunnable();
+ Thread t = new Thread(r);
+ t.start();
+ }
+}
+```
+Running the preceding code prints out exactly what you'd expect:
+```
+% java TestThreads
+Runnable running
+Runnable running
+Runnable running
+Runnable running
+Runnable running
+```
+There's nothing special about the run() method as far as Java is concerned. Like main(), it just happens to be the name (and signature) of the method that the new thread knows to invoke. So if you see code that calls the run() method on
+a Runnable (or even on a Thread instance), that's perfectly legal. But it doesn't mean the run() method will run in a separate thread! Calling a run() method directly just means you're invoking a method from whatever thread is currently executing, and the run() method goes onto the current call stack rather than at the beginning of a new call stack.
+The following code does not start a new thread of execution:
+```
+Thread t = new Thread();
+t.run(); // Legal, but does not start a new thread
+```
+What happens if we start multiple threads?
+We'll run a simple example in a moment, but first we need to know how to print out which thread is executing. We can use the `getName()` method of class Thread and have each `Runnable` print out the name of the thread executing that `Runnable` object's run() method.  The following example instantiates a thread and gives it a name, and then the name is
+printed out from the run() method:
+```
+class NameRunnable implements Runnable {
+ public void run() {
+ System.out.println("NameRunnable running");
+ System.out.println("Run by "
+ + Thread.currentThread().getName());
+ }
+}
+public class NameThread {
+ public static void main (String [] args) {
+ NameRunnable nr = new NameRunnable();
+ Thread t = new Thread(nr);
+ t.setName("Fred");
+ t.start();
+ }
+}
+``
+Running this code produces the following extra-special output:
+```
+% java NameThread
+NameRunnable running
+Run by Fred
+```
 ### Multithreading 
 Multithreading refers to two or more threads executing concurrently in a single program. A computer single core processor can execute only one thread at a time and time slicing is the OS feature to share processor time between different processes and threads. 
 There are two types of threads in an application – user thread and daemon thread. When we start an application, main is the first user thread created and we can create multiple user threads as well as daemon threads. When all the user threads are executed, JVM terminates the program.
@@ -93,21 +179,7 @@ There are two types of threads in an application – user thread and daemon thre
 We can set different priorities to different Threads but it doesn’t guarantee that higher priority thread will execute first than lower priority thread. Thread scheduler is the part of Operating System implementation and when a Thread is started, it’s execution is controlled by Thread Scheduler and JVM doesn’t have any control on it’s execution.
 We can create Threads by either implementing Runnable interface or by extending Thread Class.
 
-```
-Thread t = new Thread(new Runnable(){
-    @Override
-    public void run() {
-    }
-});
-```
-Above is a one liner statement to create new Thread, Here we are creating Runnable as Anonymous Class.
-With Java 8 lambda expressions, we can create Thread in java like below too because Runnable is a functional interface.
-```
-Thread t = new Thread(() -> {
-       System.out.println("My Runnable");
-});
-t.start();
-```
+### Starting and Running Multiple Threads:
 
 ### Java Thread Benefits
 1. Java Threads are lightweight compared to processes, it takes less time and resource to create a thread.

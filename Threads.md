@@ -7,12 +7,60 @@
 ### Process
 A process is a self contained execution environment and it can be seen as a program or application. However a program itself contains multiple processes inside it. Java runtime environment runs as a single process which contains different classes and programs as processes.
 
-### Thread
-Thread can be called lightweight process. Thread requires less resources to create and exists in the process, thread shares the process resources.Every java application has at least one thread – **main thread.** Although there are so many other java threads running in background like memory management, system management, signal processing etc. But from application point of view – main is the first java thread and we can create multiple threads from it.
+### What is a Thread? 
+In Java, "thread" means two different things:
+ ■ An instance of class java.lang.Thread
+ ■ A thread of execution
 
+An instance of Thread is just… an object. Like any other object in Java, it has variables and methods, and lives and dies on the heap. But a thread of execution is an individual process (a "lightweight" process) that has its own call stack. In Java, there is one thread per call stack—or, to think of it in reverse, one call stack per thread. Every java application has at least one thread – **main thread.** The `main()` method, which starts the whole ball rolling, runs in one thread,
+called (surprisingly) the main thread. If you looked at the main call stack (and you can, any time you get a stack trace from something that happens after main begins, but not within another thread), you'd see that main() is the first method on the stack—the method at the bottom. But as soon as you create a new thread, a new stack materializes and methods called from that thread run in a call stack that's separate from the main() call stack. 
+
+Although there are so many other java threads running in background like memory management, system management, signal processing etc. But from application point of view – main is the first java thread and we can create multiple threads from it.
+
+### A Thread
+A thread in Java begins as an instance of java.lang.Thread. You'll find methods in the Thread class for managing threads, including creating, starting, and pausing them. For the exam, you'll need to know, at a minimum, the following methods:
+ - start() 
+ - yield() 
+ - sleep() 
+ - run() 
+The action happens in the run() method. Think of the code you want to execute in a separate thread as the job to do. In other words, you have some work that needs to be done—say, downloading stock prices in the background while other things are happening in the program—so what you really want is that job to be executed in its own thread. So if the work you want done is the job, the one doing the work (actually executing the job code) is the thread. And the job always starts from a run() method, as follows:
+```
+public void run() {
+ // your job code goes here
+}
+```
+You always write the code that needs to be run in a separate thread in a run() method. The run() method will call other methods, of course, but the thread of execution—the new call stack—always begins by invoking run(). So where does the
+run() method go? In one of the two classes you can use to define your thread job. You can define and instantiate a thread in one of two ways
+- Extend the java.lang.Thread class.
+- Implement the `Runnable` interface.
+
+You need to know about both for the exam, although in the real world, you're much more likely to implement Runnable than extend Thread. Extending the Thread class is the easiest, but it's usually not a good OO practice. In that case, you should design a class that implements the Runnable interface, which also leaves your class free to extend some other class.
+
+### Implementing java.lang.Runnable
+Implementing the Runnable interface gives you a way to extend any class you like but still define behavior that will be run by a separate thread. It looks like this:
+```
+class MyRunnable implements Runnable {
+ public void run() {
+ System.out.println("Important job running in MyRunnable");
+ }
+}
+```
+Regardless of which mechanism you choose, you've now got yourself some code that can be run by a thread of execution. So now let's take a look at instantiating your thread-capable class, and then we'll figure out how to actually get the thing running.
+
+### Instantiating a Thread
+Remember, every thread of execution begins as an instance of class Thread. Regardless of whether your run() method is in a Thread subclass or a Runnable implementation class, you still need a Thread object to do the work. 
+If you extended the Thread class, instantiation is dead simple (we'll look at some
+additional overloaded constructors in a moment):
+```
+MyThread t = new MyThread();
+```
+If you implement Runnable, instantiation is only slightly less simple. To have code run by a separate thread, you still need a Thread instance. But rather than combining both the thread and the job (the code in the run()method) into one
+class, you've split it into two classes—the Thread class for the thread-specific code and your Runnable implementation class for your job-that-should-be-run-by-a-thread code. (Another common way to think about this is that the Thread is the "worker," and the Runnable is the "job" to be done.) First, you instantiate your Runnable class:
+```
+MyRunnable r = new MyRunnable();
+```
 ### Multithreading 
 Multithreading refers to two or more threads executing concurrently in a single program. A computer single core processor can execute only one thread at a time and time slicing is the OS feature to share processor time between different processes and threads. 
-
 There are two types of threads in an application – user thread and daemon thread. When we start an application, main is the first user thread created and we can create multiple user threads as well as daemon threads. When all the user threads are executed, JVM terminates the program.
 
 We can set different priorities to different Threads but it doesn’t guarantee that higher priority thread will execute first than lower priority thread. Thread scheduler is the part of Operating System implementation and when a Thread is started, it’s execution is controlled by Thread Scheduler and JVM doesn’t have any control on it’s execution.

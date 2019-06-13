@@ -1,0 +1,3 @@
+- work and personal life balance
+- financial: get salaries timely
+- stability

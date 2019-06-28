@@ -28,41 +28,41 @@ Creating and assembling the parts of a complex object directly within a class is
 ### Structural Patterns
 The second type of design pattern is the structural pattern. Structural patterns provide a manner to define relationships between classes or objects.
 
-* **Adapter** The adapter pattern is used to provide a link between two otherwise incompatible types by wrapping the "adaptee" with a class that supports the interface required by the client.
+* **Adapter** allows classes with incompatible interfaces to work together by wrapping its own interface around that of an already existing class. The adapter pattern is used to provide a link between two otherwise incompatible types by wrapping the "adaptee" with a class that supports the interface required by the client.
 
-* **Bridge** The bridge pattern is used to separate the abstract elements of a class from the implementation details, providing the means to replace the implementation details without modifying the abstraction.
+* **Bridge** decouples an abstraction from its implementation so that the two can vary independently The bridge pattern is used to separate the abstract elements of a class from the implementation details, providing the means to replace the implementation details without modifying the abstraction.
 
-* **Composite** The composite pattern is used to create hierarchical, recursive tree structures of related objects where any element of the structure may be accessed and utilized in a standard manner.
+* **Composite** composes zero-or-more similar objects so that they can be manipulated as one object. The composite pattern is used to create hierarchical, recursive tree structures of related objects where any element of the structure may be accessed and utilized in a standard manner.
 
-* **Decorator**. The decorator pattern is used to extend or alter the functionality of objects at run-time by wrapping them in an object of a decorator class. This provides a flexible alternative to using inheritance to modify behavior.
+* **Decorator**  dynamically adds/overrides behavior in an existing method of an object. The decorator pattern is used to extend or alter the functionality of objects at run-time by wrapping them in an object of a decorator class. This provides a flexible alternative to using inheritance to modify behavior.
 
-* **Facade**. The facade pattern is used to define a simplified interface to a more complex subsystem.
+* **Facade** provides a simplified interface to a large body of code. The facade pattern is used to define a simplified interface to a more complex subsystem.
 
-* **Flyweight**. The flyweight pattern is used to reduce the memory and resource usage for complex models containing many hundreds, thousands or hundreds of thousands of similar objects.
+* **Flyweight** reduces the cost of creating and manipulating a large number of similar objects. The flyweight pattern is used to reduce the memory and resource usage for complex models containing many hundreds, thousands or hundreds of thousands of similar objects.
 
-* **Proxy**. The proxy pattern is used to provide a surrogate or placeholder object, which references an underlying object. The proxy provides the same public interface as the underlying subject class, adding a level of indirection by accepting requests from a client object and passing these to the real subject object as necessary.
+* **Proxy** provides a placeholder for another object to control access, reduce cost, and reduce complexity. The proxy pattern is used to provide a surrogate or placeholder object, which references an underlying object. The proxy provides the same public interface as the underlying subject class, adding a level of indirection by accepting requests from a client object and passing these to the real subject object as necessary.
 
 ### Behavioral Patterns
 The final type of design pattern is the behavioral pattern. Behavioral patterns define manners of communication between classes and objects.
 
-* **Chain of Responsibility**. The chain of responsibility pattern is used to process varied requests, each of which may be dealt with by a different handler.
+* **Chain of Responsibility** delegates commands to a chain of processing objects. The chain of responsibility pattern is used to process varied requests, each of which may be dealt with by a different handler.
 
-* **Command**. The command pattern is used to express a request, including the call to be made and all of its required parameters, in a command object. The command may then be executed immediately or held for later use.
+* **Command** creates objects which encapsulate actions and parameters. The command pattern is used to express a request, including the call to be made and all of its required parameters, in a command object. The command may then be executed immediately or held for later use.
 
-* **Interpreter**. The interpreter pattern is used to define the grammar for instructions that form part of a language or notation, whilst allowing the grammar to be easily extended
+* **Interpreter** implements a specialized language. The interpreter pattern is used to define the grammar for instructions that form part of a language or notation, whilst allowing the grammar to be easily extended
 
 * **Iterator**. The iterator pattern is used to provide a standard interface for traversing a collection of items in an aggregate object without the need to understand its underlying structure.
 
-* **Mediator**. The mediator pattern is used to reduce coupling between classes that communicate with each other. Instead of classes communicating directly, and thus requiring knowledge of their implementation, the classes send messages via a mediator object.
+* **Mediator** allows loose coupling between classes by being the only class that has detailed knowledge of their methods. The mediator pattern is used to reduce coupling between classes that communicate with each other. Instead of classes communicating directly, and thus requiring knowledge of their implementation, the classes send messages via a mediator object. In computing and systems design a loosely coupled system is one in which each of its components has, or makes use of, little or no knowledge of the definitions of other separate components. Subareas include the coupling of classes, interfaces, data, and services.
 
-* **Memento**. The memento pattern is used to capture the current state of an object and store it in such a manner that it can be restored at a later time without breaking the rules of encapsulation.
+* **Memento** provides the ability to restore an object to its previous state (undo). The memento pattern is used to capture the current state of an object and store it in such a manner that it can be restored at a later time without breaking the rules of encapsulation.
 
-* **Observer**. The observer pattern is used to allow an object to publish changes to its state. Other objects subscribe to be immediately notified of any changes.
+* **Observer** is a publish/subscribe pattern which allows a number of observer objects to see an event. The observer pattern is used to allow an object to publish changes to its state. Other objects subscribe to be immediately notified of any changes.
 
-* **State**. The state pattern is used to alter the behavior of an object as its internal state changes. The pattern allows the class for an object to apparently change at run-time.
+* **State** The state pattern is used to alter the behavior of an object as its internal state changes. The pattern allows the class for an object to apparently change at run-time.
 
 * **Strategy**. The strategy pattern is used to create an interchangeable family of algorithms from which the required process is chosen at run-time.
 
-* **Template Method**. The template method pattern is used to define the basic steps of an algorithm and allow the implementation of the individual steps to be changed.
+* **Template Method** defines the skeleton of an algorithm as an abstract class, allowing its subclasses to provide concrete behavior. 
 
 * **Visitor**. The visitor pattern is used to separate a relatively complex set of structured data classes from the functionality that may be performed upon the data that they hold.
